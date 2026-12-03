@@ -13,7 +13,7 @@
 ## 使用
 
 1. 运行 `QuickScreenshot.exe`。
-2. 按 `Ctrl + Alt + A` 框选区域。
+2. 按 `Ctrl + Alt + A` 框选区域；框选后可用方向键移动选区，`Shift + 方向键` 每次移动 10px。
 3. 使用工具栏标注、识别、录制、保存、钉图或完成复制。
 4. 右键托盘图标可以截图、设置开机启动、安装文字识别 OCR 或退出。
 
@@ -40,4 +40,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 - MP4 使用 Windows 本机 H.264 编码，无外部 ffmpeg 依赖。
 - 除手动下载增强 OCR 外，不访问网络，不收集数据。
 
-当前版本：`1.3.0`
+当前版本：`1.4.0`

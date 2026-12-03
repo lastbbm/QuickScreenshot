@@ -389,9 +389,9 @@ namespace QuickScreenshot
             DisposeFonts();
             _fontBadge = DrawUtil.CreateFont(11.5f * _uiScale, FontStyle.Bold);
             _fontTooltip = DrawUtil.CreateFont(12f * _uiScale, FontStyle.Regular);
-            _fontButton = DrawUtil.CreateFont(12.8f * _uiScale, FontStyle.Bold);
-            _fontIcon = DrawUtil.CreateFont(14.4f * _uiScale, FontStyle.Bold);
-            _fontRecord = DrawUtil.CreateFont(10.8f * _uiScale, FontStyle.Bold);
+            _fontButton = DrawUtil.CreateFont(11.4f * _uiScale, FontStyle.Bold);
+            _fontIcon = DrawUtil.CreateFont(12.6f * _uiScale, FontStyle.Bold);
+            _fontRecord = DrawUtil.CreateFont(9.6f * _uiScale, FontStyle.Bold);
             _fontPaletteTitle = DrawUtil.CreateFont(12.3f * _uiScale, FontStyle.Bold);
         }
 
@@ -734,13 +734,13 @@ namespace QuickScreenshot
             }
 
             float scale = _uiScale;
-            float buttonSize = 36f * scale;
-            float recordWidth = 42f * scale;
-            float doneWidth = 67f * scale;
-            float gap = 2f * scale;
-            float groupGap = 9f * scale;
-            float pad = 6f * scale;
-            float height = 46f * scale;
+            float buttonSize = 30f * scale;
+            float recordWidth = 34f * scale;
+            float doneWidth = 56f * scale;
+            float gap = 1f * scale;
+            float groupGap = 7f * scale;
+            float pad = 4f * scale;
+            float height = 38f * scale;
 
             BarAction[] actions = new BarAction[]
             {
@@ -888,7 +888,7 @@ namespace QuickScreenshot
                 using (Pen divider = new Pen(Color.FromArgb(34, 255, 255, 255), 1f))
                 {
                     float x = _dividerPositions[i];
-                    g.DrawLine(divider, x, toolbar.Top + 12f * scale, x, toolbar.Bottom - 12f * scale);
+                    g.DrawLine(divider, x, toolbar.Top + 9f * scale, x, toolbar.Bottom - 9f * scale);
                 }
             }
 
@@ -949,7 +949,7 @@ namespace QuickScreenshot
                 iconColor = AppPalette.Text;
             }
 
-            float iconSize = 19f * _uiScale;
+            float iconSize = 16f * _uiScale;
             float iconWidth = iconSize;
             float iconX;
             if (button.Action == BarAction.Done)
@@ -2269,6 +2269,19 @@ namespace QuickScreenshot
                 return;
             }
 
+            if (!e.Control && !e.Alt &&
+                (e.KeyCode == Keys.Left || e.KeyCode == Keys.Right ||
+                 e.KeyCode == Keys.Up || e.KeyCode == Keys.Down))
+            {
+                int step = e.Shift ? 10 : 1;
+                int dx = e.KeyCode == Keys.Left ? -step : (e.KeyCode == Keys.Right ? step : 0);
+                int dy = e.KeyCode == Keys.Up ? -step : (e.KeyCode == Keys.Down ? step : 0);
+                MoveSelectionBy(dx, dy);
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                return;
+            }
+
             if (e.KeyCode == Keys.Enter)
             {
                 e.Handled = true;
@@ -2486,6 +2499,34 @@ namespace QuickScreenshot
             right = Math.Min(_screen.Width, right);
             bottom = Math.Min(_screen.Height, bottom);
             _selection = Rectangle.FromLTRB(left, top, right, bottom);
+        }
+
+        private void MoveSelectionBy(int dx, int dy)
+        {
+            if (IsCaptureClosed || !_hasSelection || _dragMode != DragMode.None ||
+                _selection.Width <= 0 || _selection.Height <= 0)
+            {
+                return;
+            }
+
+            int newX = Math.Max(0, Math.Min(_screen.Width - _selection.Width, _selection.X + dx));
+            int newY = Math.Max(0, Math.Min(_screen.Height - _selection.Height, _selection.Y + dy));
+            if (newX == _selection.X && newY == _selection.Y)
+            {
+                return;
+            }
+
+            Rectangle oldSelectionDirty = GetSelectionDirtyBounds(_selection);
+            Rectangle oldToolbarDirty = GetToolbarDirtyBounds(_toolbarBounds);
+            Rectangle oldPaletteDirty = GetPaletteDirtyBounds();
+            _paletteOpen = false;
+            _paletteCells = null;
+            _selection = new Rectangle(newX, newY, _selection.Width, _selection.Height);
+            BuildToolbarLayout();
+            InvalidateDirty(
+                oldSelectionDirty, GetSelectionDirtyBounds(_selection),
+                oldToolbarDirty, GetToolbarDirtyBounds(_toolbarBounds),
+                oldPaletteDirty);
         }
 
         private void SelectWholeScreen()
